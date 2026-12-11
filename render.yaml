@@ -6,11 +6,14 @@ services:
     name: cursor-sdk-smoke
     runtime: docker
     plan: free
+    region: oregon            # 美国区域：claude/gpt/gemini 的地域限制按出口 IP 判定，海外=可用
     dockerfilePath: ./Dockerfile
     healthCheckPath: /healthz
     envVars:
       - key: GROK_BUILD_API_KEY
         sync: false
+      - key: AGENT_MODE
+        value: cloud            # 云端 agent（无需本地二进制/沙箱；随服务出网）
       - key: DEFAULT_MODEL
         value: composer-2.5
       # - key: UPSTREAM_BASE_URL   # 取消注释则启用"代理模式"，把 /v1/* 转发到该上游

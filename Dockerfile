@@ -9,5 +9,6 @@ COPY server.mjs smoke.mjs prompt.mjs index.js README.md ./
 
 ENV PORT=3000
 ENV DEFAULT_MODEL=composer-2.5
+ENV AGENT_MODE=cloud
 EXPOSE 3000
 CMD ["node", "server.mjs"]

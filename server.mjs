@@ -20,6 +20,10 @@ const apiKey = process.env.GROK_BUILD_API_KEY || process.env.CURSOR_API_KEY || "
 const UPSTREAM = process.env.UPSTREAM_BASE_URL || "";
 const DEFAULT_MODEL = process.env.DEFAULT_MODEL || "composer-2.5";
 const PORT = process.env.PORT || 3000;
+// 云端 agent（默认）：模型在 Cursor 侧跑，客户端只发 HTTP —— 请求走本进程出网，
+//   因此经美国代理/海外主机时可解锁 claude/gpt。
+// 本地 agent：起子进程，子进程一般不读 HTTP(S)_PROXY —— 需整机出口在支持区域。
+const AGENT_MODE = (process.env.AGENT_MODE || "cloud").toLowerCase();
 
 const now = () => Math.floor(Date.now() / 1000);
 const cid = () => "chatcmpl-" + Math.random().toString(36).slice(2, 12);
@@ -67,14 +71,19 @@ function messagesToPrompt(messages = []) {
   return lines.join("\n\n");
 }
 
-const modelOpts = (modelId) => ({
-  apiKey,
-  model: { id: modelId },
-  local: {
-    fs: tempFs({ "/AGENTS.md": "You are a helpful assistant. Answer directly and concisely." }),
-    reportedWorkspacePath: "/repo",
-  },
-});
+const modelOpts = (modelId) => {
+  const o = { apiKey, model: { id: modelId } };
+  if (AGENT_MODE === "local") {
+    o.local = {
+      fs: tempFs({ "/AGENTS.md": "You are a helpful assistant. Answer directly and concisely." }),
+      reportedWorkspacePath: "/repo",
+    };
+  } else {
+    // 云端 agent：无需本地二进制/沙箱，随本进程出网（便于经代理/海外主机解锁 claude/gpt）。
+    o.cloud = { repos: [] };
+  }
+  return o;
+};
 
 function openaiError(message, code, status = 502) {
   return { status, body: { error: { message: String(message), type: "upstream_error", code: code || "upstream_error" } } };
