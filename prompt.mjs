@@ -16,5 +16,9 @@ if (mode === "local") {
   opts.cloud = { repos: [] };
 }
 
-const res = await Agent.prompt("Reply with exactly: PONG", opts);
-console.log(JSON.stringify(res, null, 2));
+try {
+  const res = await Agent.prompt("Reply with exactly: PONG", opts);
+  console.log(JSON.stringify(res, null, 2));
+} catch (e) {
+  console.log(JSON.stringify({ status: "error", error: { code: e?.code, message: e?.message } }, null, 2));
+}
