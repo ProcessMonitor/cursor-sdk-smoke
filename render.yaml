@@ -1,0 +1,17 @@
+# Render Blueprint：一键部署（Web Service，Docker，免费计划）
+# 用法：把本仓库推到 GitHub/GitLab → Render → New + → Blueprint → 选本仓库。
+# 然后在 Render 控制台为 GROK_BUILD_API_KEY 填入你的 key（sync:false 表示不入库）。
+services:
+  - type: web
+    name: cursor-sdk-smoke
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    envVars:
+      - key: GROK_BUILD_API_KEY
+        sync: false
+      - key: DEFAULT_MODEL
+        value: composer-2.5
+      # - key: UPSTREAM_BASE_URL   # 取消注释则启用"代理模式"，把 /v1/* 转发到该上游
+      #   value: https://your-upstream.example.com

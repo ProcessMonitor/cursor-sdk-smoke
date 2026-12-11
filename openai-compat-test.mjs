@@ -1,0 +1,11 @@
+import OpenAI from "openai";
+const baseURL = process.env.BASE_URL || "http://localhost:3103/v1";
+const client = new OpenAI({ baseURL, apiKey: process.env.OPENAI_API_KEY || "sk-local" });
+const models = await client.models.list();
+console.log("models:", models.data.length, "→", models.data.slice(0, 3).map((m) => m.id).join(", "));
+const r = await client.chat.completions.create({ model: "composer-2.5", messages: [{ role: "user", content: "Reply with exactly: PONG" }] });
+console.log("chat:", JSON.stringify(r.choices[0].message));
+const s = await client.chat.completions.create({ model: "composer-2.5", stream: true, messages: [{ role: "user", content: "Say hi in 3 words." }] });
+let acc = "";
+for await (const c of s) acc += c.choices[0]?.delta?.content || "";
+console.log("stream:", JSON.stringify(acc));

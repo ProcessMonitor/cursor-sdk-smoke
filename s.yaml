@@ -1,0 +1,28 @@
+# serverless-devs（s CLI）模板：阿里云函数计算 Node.js runtime
+# 用法：安装 serverless-devs（npm i -g @serverless-devs/s）→ 配置 AK → s deploy
+edition: 3.0.0
+name: cursor-sdk-smoke
+access: default            # serverless-devs 里配置的 access 别名
+
+resources:
+  cursorSmoke:
+    component: fc3
+    props:
+      region: cn-shanghai
+      functionName: cursor-sdk-smoke
+      runtime: nodejs20
+      handler: index.handler
+      memorySize: 512
+      timeout: 120
+      code: ./
+      internetAccess: true          # 需要出网访问 Cursor API
+      environmentVariables:
+        GROK_BUILD_API_KEY: ${env(GROK_BUILD_API_KEY)}
+        MODEL_ID: ${env(MODEL_ID)}   # 可选，如 composer-2.5
+
+      triggers:
+        - triggerName: http
+          triggerType: http
+          triggerConfig:
+            authType: anonymous
+            methods: [GET, POST]
