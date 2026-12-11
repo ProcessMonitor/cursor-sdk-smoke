@@ -1,0 +1,40 @@
+name: cursor-smoke
+
+# 手动触发，或 push 到 main 时自动跑。
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest # 运行器在 GitHub 云端（美国出网）
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install deps
+        run: npm install --no-audit --no-fund
+
+      - name: Egress IP / region
+        run: |
+          echo "=== egress (ipinfo.io) ==="
+          curl -s https://ipinfo.io/json || true
+          echo
+
+      - name: Probe (me + models)
+        env:
+          GROK_BUILD_API_KEY: ${{ secrets.GROK_BUILD_API_KEY }}
+        run: node smoke.mjs || true
+
+      - name: Prompt tests (region-sensitive models)
+        env:
+          GROK_BUILD_API_KEY: ${{ secrets.GROK_BUILD_API_KEY }}
+        run: |
+          for m in composer-2.5 claude-sonnet-5 claude-opus-5-5 gpt-5.6-sol gpt-6.2-sol gemini-4-neon grok-4.7; do
+            echo "=================== $m ==================="
+            MODEL_ID="$m" node prompt.mjs 2>&1 | head -30 || true
+            echo
+          done
